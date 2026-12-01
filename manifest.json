@@ -1,0 +1,114 @@
+{
+  "version": "2026-11-29T12:50:43Z",
+  "book_count": 6,
+  "books": [
+    {
+      "id": "0101",
+      "title": "تعلّم كيف تتعلّم",
+      "course_number": "0101",
+      "college": null,
+      "tags": [
+        "عام",
+        "متطلب جامعة",
+        "تعلم",
+        "مهارات دراسية",
+        "تطوير ذاتي"
+      ],
+      "status": "placeholder",
+      "path": "books/0101/",
+      "size_kb": 2.5,
+      "checksum": "sha256:8ba6933133ca249e3ee8a80d93874700c63aa451eaf187bd9528b91b40139d36",
+      "last_updated": "2026-11-29"
+    },
+    {
+      "id": "0102",
+      "title": "مبادئ الحاسوب",
+      "course_number": "0102",
+      "college": null,
+      "tags": [
+        "عام",
+        "متطلب جامعة",
+        "حاسوب",
+        "تكنولوجيا المعلومات",
+        "برمجة"
+      ],
+      "status": "placeholder",
+      "path": "books/0102/",
+      "size_kb": 2.5,
+      "checksum": "sha256:723bc4c9c5868b643488428a0b5c5b1974fa7a17b7fca6c8ff3ed820c91d55ff",
+      "last_updated": "2026-11-29"
+    },
+    {
+      "id": "0104",
+      "title": "تاريخ القدس",
+      "course_number": "0104",
+      "college": null,
+      "tags": [
+        "عام",
+        "متطلب جامعة",
+        "تاريخ",
+        "القدس",
+        "تراث"
+      ],
+      "status": "placeholder",
+      "path": "books/0104/",
+      "size_kb": 2.5,
+      "checksum": "sha256:cc220860e18f06d87f9576e09a55da0ce54e0c93efa953ee22c83b9844144930",
+      "last_updated": "2026-11-29"
+    },
+    {
+      "id": "0111",
+      "title": "اللغة العربية (1)",
+      "course_number": "0111",
+      "college": null,
+      "tags": [
+        "عام",
+        "متطلب جامعة",
+        "لغة عربية",
+        "نحو",
+        "مهارات لغوية"
+      ],
+      "status": "placeholder",
+      "path": "books/0111/",
+      "size_kb": 2.5,
+      "checksum": "sha256:2e63de74347e3ab0dcb47c2d4618d9de908bfe0e40ef1c167c2995039b17e1e0",
+      "last_updated": "2026-11-29"
+    },
+    {
+      "id": "0205",
+      "title": "فلسطين والقضية الفلسطينية",
+      "course_number": "0205",
+      "college": null,
+      "tags": [
+        "عام",
+        "متطلب جامعة",
+        "فلسطين",
+        "القضية الفلسطينية",
+        "تاريخ"
+      ],
+      "status": "placeholder",
+      "path": "books/0205/",
+      "size_kb": 2.6,
+      "checksum": "sha256:30104fc986f6ca71b68e15efea6547e0158bf7622c082083baad9c87d45416f1",
+      "last_updated": "2026-11-29"
+    },
+    {
+      "id": "0206",
+      "title": "الثقافة الإسلامية",
+      "course_number": "0206",
+      "college": null,
+      "tags": [
+        "عام",
+        "متطلب جامعة",
+        "ثقافة إسلامية",
+        "دين",
+        "فقه"
+      ],
+      "status": "placeholder",
+      "path": "books/0206/",
+      "size_kb": 2.5,
+      "checksum": "sha256:936c23be110d3daf6af8a3cada76f3d9c5b5367f46025350b70d65cdbba12b9a",
+      "last_updated": "2026-11-29"
+    }
+  ]
+}

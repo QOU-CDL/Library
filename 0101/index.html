@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>0101 - تعلّم كيف تتعلّم</title>
+<style>
+  :root {
+    --bg: #f7f5f2;
+    --card-bg: #ffffff;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --accent: #8a6d3b;
+    --border: #e5e0d8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c;
+      --card-bg: #1e212a;
+      --text: #ecebe8;
+      --muted: #9aa0ab;
+      --accent: #c9a876;
+      --border: #2c3038;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Tahoma", "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 480px;
+    width: 100%;
+    padding: 40px 28px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .course-number {
+    display: inline-block;
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 14px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 26px;
+    margin: 0 0 10px;
+    line-height: 1.5;
+  }
+  p.placeholder-note {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 28px;
+    border-top: 1px dashed var(--border);
+    padding-top: 16px;
+  }
+  .accent-bar {
+    width: 48px;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="course-number">مادة 0101</div>
+    <div class="accent-bar"></div>
+    <h1>تعلّم كيف تتعلّم</h1>
+    <p class="placeholder-note">هذه صفحة مبدئية (placeholder) — سيتم استبدالها بمحتوى الكتاب الفعلي لاحقاً.</p>
+  </div>
+</body>
+</html>
