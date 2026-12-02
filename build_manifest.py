@@ -1,7 +1,23 @@
 #!/usr/bin/env python3
 """
-Walks books/*/book.yaml, validates each entry, and compiles them into a
-single manifest.json at the repo root — the one file the app actually fetches.
+Recursively walks the repo root and compiles every book.yaml into a single
+manifest.json.
+
+A folder is one of two things:
+  - a BOOK (it directly contains book.yaml + index.html) -> a leaf
+  - a SECTION (an organizational folder with no book.yaml of its own) -> recurse into it
+
+A book's "section_path" is simply the chain of section folder names above it,
+e.g. books/technology-applied-science/technology-applied-science-sp1/0301/
+  -> section_path: ["technology-applied-science", "technology-applied-science-sp1"]
+
+The special top-level folder "public" means "visible to every student" and is
+not part of the student's selected college/specialty chain.
+
+There is no separate `college`/`section` field to keep in sync inside
+book.yaml — a book's place in the hierarchy is 100% determined by where it
+physically lives, the same way course_number is already cross-checked
+against its own folder name. One less thing that can drift out of sync.
 
 Usage:
     python3 build_manifest.py
@@ -19,10 +35,9 @@ import datetime
 import yaml
 
 REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
-BOOKS_DIR = os.path.join(REPO_ROOT, "books")
 MANIFEST_PATH = os.path.join(REPO_ROOT, "manifest.json")
 
-REQUIRED_FIELDS = ["title", "course_number", "tags", "status"]
+REQUIRED_FIELDS = ["title", "course_number", "tags", "status", "cover_image"]
 
 
 def folder_checksum(folder_path):
@@ -61,52 +76,56 @@ def git_last_updated(path):
     return datetime.date.fromtimestamp(mtime).isoformat()
 
 
-def main():
-    errors = []
-    seen_ids = set()
-    books = []
-
-    if not os.path.isdir(BOOKS_DIR):
-        print(f"ERROR: books directory not found at {BOOKS_DIR}")
-        sys.exit(1)
-
-    for course_number in sorted(os.listdir(BOOKS_DIR)):
-        folder = os.path.join(BOOKS_DIR, course_number)
-        if not os.path.isdir(folder):
+def walk(dir_path, section_path, errors, seen_ids, books):
+    for entry in sorted(os.listdir(dir_path)):
+        full = os.path.join(dir_path, entry)
+        if not os.path.isdir(full) or entry.startswith("."):
             continue
 
-        yaml_path = os.path.join(folder, "book.yaml")
-        index_path = os.path.join(folder, "index.html")
+        yaml_path = os.path.join(full, "book.yaml")
+        index_path = os.path.join(full, "index.html")
+        label = "/".join(section_path + [entry])
 
         if not os.path.isfile(yaml_path):
-            errors.append(f"[{course_number}] missing book.yaml")
+            # No book.yaml here -> this is an organizational section folder,
+            # not a book. Recurse into it, one level deeper in the hierarchy.
+            walk(full, section_path + [entry], errors, seen_ids, books)
             continue
+
+        # This folder has book.yaml -> it's a book leaf, not a section.
+        course_number = entry
+
         if not os.path.isfile(index_path):
-            errors.append(f"[{course_number}] missing index.html (required entry point)")
+            errors.append(f"[{label}] missing index.html (required entry point)")
             continue
 
         with open(yaml_path, "r", encoding="utf-8") as f:
             try:
                 data = yaml.safe_load(f) or {}
             except yaml.YAMLError as e:
-                errors.append(f"[{course_number}] invalid YAML: {e}")
+                errors.append(f"[{label}] invalid YAML: {e}")
                 continue
 
         missing = [field for field in REQUIRED_FIELDS if field not in data]
         if missing:
-            errors.append(f"[{course_number}] missing required field(s): {', '.join(missing)}")
+            errors.append(f"[{label}] missing required field(s): {', '.join(missing)}")
+            continue
+
+        cover_path = os.path.join(full, data.get("cover_image", ""))
+        if not data.get("cover_image") or not os.path.isfile(cover_path):
+            errors.append(f"[{label}] cover_image '{data.get('cover_image')}' not found in folder")
             continue
 
         if str(data["course_number"]) != course_number:
             errors.append(
-                f"[{course_number}] folder name and course_number in book.yaml don't match "
+                f"[{label}] folder name and course_number in book.yaml don't match "
                 f"({data['course_number']!r})"
             )
             continue
 
-        book_id = course_number
+        book_id = "/".join(section_path + [course_number])
         if book_id in seen_ids:
-            errors.append(f"[{course_number}] duplicate id/course_number")
+            errors.append(f"[{label}] duplicate id")
             continue
         seen_ids.add(book_id)
 
@@ -114,14 +133,23 @@ def main():
             "id": book_id,
             "title": data["title"],
             "course_number": str(data["course_number"]),
-            "college": data.get("college"),  # None = public
+            "section_path": section_path,  # e.g. ["public"] or ["engineering", "civil"]
             "tags": data.get("tags", []),
             "status": data["status"],
-            "path": f"books/{course_number}/",   # folder only — host resolves index.html
-            "size_kb": folder_size_kb(folder),
-            "checksum": folder_checksum(folder),
-            "last_updated": git_last_updated(folder),
+            "path": "/".join(section_path + [course_number]) + "/",  # relative to repo root
+            "cover_image": data["cover_image"],  # relative to `path` above
+            "size_kb": folder_size_kb(full),
+            "checksum": folder_checksum(full),
+            "last_updated": git_last_updated(full),
         })
+
+
+def main():
+    errors = []
+    seen_ids = set()
+    books = []
+
+    walk(REPO_ROOT, [], errors, seen_ids, books)
 
     if errors:
         print("Manifest build failed with the following errors:\n")
@@ -129,7 +157,7 @@ def main():
             print(" -", e)
         sys.exit(1)
 
-    books.sort(key=lambda b: b["course_number"])
+    books.sort(key=lambda b: b["id"])
 
     manifest = {
         "version": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

@@ -17,35 +17,55 @@ BOOKS = [
         "number": "0101",
         "name": "تعلّم كيف تتعلّم",
         "tags": ["عام", "متطلب جامعة", "تعلم", "مهارات دراسية", "تطوير ذاتي"],
+        "spine": "#2f6f68",
     },
     {
         "number": "0102",
         "name": "مبادئ الحاسوب",
         "tags": ["عام", "متطلب جامعة", "حاسوب", "تكنولوجيا المعلومات", "برمجة"],
+        "spine": "#35508a",
     },
     {
         "number": "0104",
         "name": "تاريخ القدس",
         "tags": ["عام", "متطلب جامعة", "تاريخ", "القدس", "تراث"],
+        "spine": "#a9772f",
     },
     {
         "number": "0111",
         "name": "اللغة العربية (1)",
         "tags": ["عام", "متطلب جامعة", "لغة عربية", "نحو", "مهارات لغوية"],
+        "spine": "#7a2330",
     },
     {
         "number": "0205",
         "name": "فلسطين والقضية الفلسطينية",
         "tags": ["عام", "متطلب جامعة", "فلسطين", "القضية الفلسطينية", "تاريخ"],
+        "spine": "#4b6b2f",
     },
     {
         "number": "0206",
         "name": "الثقافة الإسلامية",
         "tags": ["عام", "متطلب جامعة", "ثقافة إسلامية", "دين", "فقه"],
+        "spine": "#1f6b5c",
     },
 ]
 
-BASE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "books")
+COVER_SVG_TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+  <rect width="300" height="400" rx="10" fill="{spine}"/>
+  <text x="24" y="70" font-family="Georgia, serif" font-size="46" font-weight="700" fill="#faf6ee" opacity="0.92">{course_number}</text>
+  <foreignObject x="20" y="300" width="260" height="90">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Tahoma,sans-serif;font-size:19px;font-weight:700;line-height:1.35;color:#faf6ee;direction:rtl;text-align:right;">{course_name}</div>
+  </foreignObject>
+</svg>
+"""
+
+REPO_ROOT = os.path.dirname(os.path.abspath(__file__))  # books/ is the repo root itself
+# Where to scaffold into — a list of folder names forming the hierarchy path,
+# e.g. ["public"] or ["engineering", "civil"]. Any depth works automatically;
+# the hierarchy is derived from folder location, not from a field in book.yaml.
+SECTION_PATH = ["public"]
+BASE_DIR = os.path.join(REPO_ROOT, *SECTION_PATH)
 
 INDEX_TEMPLATE = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -143,8 +163,8 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 BOOK_YAML_TEMPLATE = """# Metadata for course {course_number}
 title: "{course_name}"
 course_number: "{course_number}"
-college: null        # null = public / not restricted to a specific college
 tags: [{tags}]
+cover_image: cover.svg   # relative to this book's own folder; replace with a real cover later
 status: placeholder   # change to "ready" once real content is added
 """
 
@@ -162,6 +182,13 @@ def main():
                 course_number=book["number"],
                 course_name=book["name"],
                 tags=tags_str,
+            ))
+
+        with open(os.path.join(folder, "cover.svg"), "w", encoding="utf-8") as f:
+            f.write(COVER_SVG_TEMPLATE.format(
+                spine=book["spine"],
+                course_number=book["number"],
+                course_name=book["name"],
             ))
 
         print(f"Created: books/{book['number']}/  ({book['name']})")
