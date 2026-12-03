@@ -14,6 +14,17 @@ e.g. books/technology-applied-science/technology-applied-science-sp1/0301/
 The special top-level folder "public" means "visible to every student" and is
 not part of the student's selected college/specialty chain.
 
+A top-level folder starting with "_" (e.g. "_shared") is internal storage,
+not a student-facing section. It is never recursed as part of the normal
+hierarchy. Instead, a course shared across multiple colleges/specialties can
+live once in _shared/<course_number>/ (full content: book.yaml, cover,
+index.html), and a tiny "dummy" book.yaml containing only `ref: "<course_number>"`
+can be dropped in any number of real locations (a college root, a specialty
+folder, etc.). Each dummy produces its own manifest entry with its own
+section_path (so visibility/filtering is correct per location), but its
+`path` points at the one real _shared/ copy, so content is never duplicated
+or downloaded twice.
+
 There is no separate `college`/`section` field to keep in sync inside
 book.yaml — a book's place in the hierarchy is 100% determined by where it
 physically lives, the same way course_number is already cross-checked
@@ -76,28 +87,91 @@ def git_last_updated(path):
     return datetime.date.fromtimestamp(mtime).isoformat()
 
 
-def walk(dir_path, section_path, errors, seen_ids, books):
+def load_shared_lookup(errors):
+    """Scan every top-level '_'-prefixed folder (e.g. _shared/) for full,
+    real book content. Returns {course_number: canonical_book_dict}."""
+    lookup = {}
+    for entry in sorted(os.listdir(REPO_ROOT)):
+        full = os.path.join(REPO_ROOT, entry)
+        if not os.path.isdir(full) or not entry.startswith("_"):
+            continue
+
+        for course_number in sorted(os.listdir(full)):
+            course_dir = os.path.join(full, course_number)
+            if not os.path.isdir(course_dir):
+                continue
+
+            yaml_path = os.path.join(course_dir, "book.yaml")
+            index_path = os.path.join(course_dir, "index.html")
+            label = f"{entry}/{course_number}"
+
+            if not os.path.isfile(yaml_path):
+                errors.append(f"[{label}] missing book.yaml")
+                continue
+            if not os.path.isfile(index_path):
+                errors.append(f"[{label}] missing index.html (required entry point)")
+                continue
+
+            with open(yaml_path, "r", encoding="utf-8") as f:
+                try:
+                    data = yaml.safe_load(f) or {}
+                except yaml.YAMLError as e:
+                    errors.append(f"[{label}] invalid YAML: {e}")
+                    continue
+
+            if "ref" in data:
+                errors.append(f"[{label}] canonical shared content can't itself contain `ref`")
+                continue
+
+            missing = [field for field in REQUIRED_FIELDS if field not in data]
+            if missing:
+                errors.append(f"[{label}] missing required field(s): {', '.join(missing)}")
+                continue
+
+            cover_path = os.path.join(course_dir, data.get("cover_image", ""))
+            if not data.get("cover_image") or not os.path.isfile(cover_path):
+                errors.append(f"[{label}] cover_image '{data.get('cover_image')}' not found in folder")
+                continue
+
+            if str(data["course_number"]) != course_number:
+                errors.append(
+                    f"[{label}] folder name and course_number in book.yaml don't match "
+                    f"({data['course_number']!r})"
+                )
+                continue
+
+            lookup[course_number] = {
+                "title": data["title"],
+                "tags": data.get("tags", []),
+                "status": data["status"],
+                "cover_image": data["cover_image"],
+                "canonical_path": f"{entry}/{course_number}/",
+                "size_kb": folder_size_kb(course_dir),
+                "checksum": folder_checksum(course_dir),
+                "last_updated": git_last_updated(course_dir),
+            }
+    return lookup
+
+
+def walk(dir_path, section_path, errors, seen_ids, books, shared_lookup):
     for entry in sorted(os.listdir(dir_path)):
         full = os.path.join(dir_path, entry)
-        if not os.path.isdir(full) or entry.startswith("."):
+        if not os.path.isdir(full) or entry.startswith(".") or entry.startswith("_"):
+            # "_"-prefixed folders (e.g. _shared/) are internal storage,
+            # already handled separately by load_shared_lookup(). Skip here.
             continue
 
         yaml_path = os.path.join(full, "book.yaml")
-        index_path = os.path.join(full, "index.html")
         label = "/".join(section_path + [entry])
 
         if not os.path.isfile(yaml_path):
             # No book.yaml here -> this is an organizational section folder,
             # not a book. Recurse into it, one level deeper in the hierarchy.
-            walk(full, section_path + [entry], errors, seen_ids, books)
+            walk(full, section_path + [entry], errors, seen_ids, books, shared_lookup)
             continue
 
         # This folder has book.yaml -> it's a book leaf, not a section.
         course_number = entry
-
-        if not os.path.isfile(index_path):
-            errors.append(f"[{label}] missing index.html (required entry point)")
-            continue
 
         with open(yaml_path, "r", encoding="utf-8") as f:
             try:
@@ -105,6 +179,47 @@ def walk(dir_path, section_path, errors, seen_ids, books):
             except yaml.YAMLError as e:
                 errors.append(f"[{label}] invalid YAML: {e}")
                 continue
+
+        book_id = "/".join(section_path + [course_number])
+        if book_id in seen_ids:
+            errors.append(f"[{label}] duplicate id")
+            continue
+
+        # ---- Dummy pointer into _shared/ ----
+        if "ref" in data:
+            ref = str(data["ref"])
+            if ref != course_number:
+                errors.append(
+                    f"[{label}] dummy folder name must match its ref ({ref!r})"
+                )
+                continue
+            canonical = shared_lookup.get(ref)
+            if not canonical:
+                errors.append(f"[{label}] ref '{ref}' not found under any _-prefixed folder")
+                continue
+
+            seen_ids.add(book_id)
+            books.append({
+                "id": book_id,
+                "title": canonical["title"],
+                "course_number": course_number,
+                "section_path": section_path,
+                "tags": canonical["tags"],
+                "status": canonical["status"],
+                "path": canonical["canonical_path"],   # content loads from the one real copy
+                "cover_image": canonical["cover_image"],
+                "size_kb": canonical["size_kb"],
+                "checksum": canonical["checksum"],
+                "last_updated": canonical["last_updated"],
+                "shared_from": canonical["canonical_path"],
+            })
+            continue
+
+        # ---- Regular, fully self-contained book ----
+        index_path = os.path.join(full, "index.html")
+        if not os.path.isfile(index_path):
+            errors.append(f"[{label}] missing index.html (required entry point)")
+            continue
 
         missing = [field for field in REQUIRED_FIELDS if field not in data]
         if missing:
@@ -123,12 +238,7 @@ def walk(dir_path, section_path, errors, seen_ids, books):
             )
             continue
 
-        book_id = "/".join(section_path + [course_number])
-        if book_id in seen_ids:
-            errors.append(f"[{label}] duplicate id")
-            continue
         seen_ids.add(book_id)
-
         books.append({
             "id": book_id,
             "title": data["title"],
@@ -149,7 +259,8 @@ def main():
     seen_ids = set()
     books = []
 
-    walk(REPO_ROOT, [], errors, seen_ids, books)
+    shared_lookup = load_shared_lookup(errors)
+    walk(REPO_ROOT, [], errors, seen_ids, books, shared_lookup)
 
     if errors:
         print("Manifest build failed with the following errors:\n")

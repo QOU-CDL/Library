@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-02T23:33:30Z",
-  "book_count": 6,
+  "version": "2026-12-03T08:00:27Z",
+  "book_count": 13,
   "books": [
     {
       "id": "public/0101",
@@ -127,6 +127,153 @@
       "size_kb": 185.6,
       "checksum": "sha256:1c56d9159792343e81aa22e2f045b3c27b89bc79db347cedc0bcbd64c4103e4a",
       "last_updated": "2026-12-02"
+    },
+    {
+      "id": "كلية_التكنولوجيا_والعلوم_التطبيقية/أنظمة_المعلومات_وتطبيقات_الحاسوب/1100",
+      "title": "التفاضل والتكامل 1",
+      "course_number": "1100",
+      "section_path": [
+        "كلية_التكنولوجيا_والعلوم_التطبيقية",
+        "أنظمة_المعلومات_وتطبيقات_الحاسوب"
+      ],
+      "tags": [
+        "متطلب تخصص",
+        "إجباري",
+        "رياضيات"
+      ],
+      "status": "ready",
+      "path": "_shared/1100/",
+      "cover_image": "cover.png",
+      "size_kb": 24680.0,
+      "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
+      "last_updated": "2026-12-03",
+      "shared_from": "_shared/1100/"
+    },
+    {
+      "id": "كلية_التكنولوجيا_والعلوم_التطبيقية/الأمن_السيبراني/1100",
+      "title": "التفاضل والتكامل 1",
+      "course_number": "1100",
+      "section_path": [
+        "كلية_التكنولوجيا_والعلوم_التطبيقية",
+        "الأمن_السيبراني"
+      ],
+      "tags": [
+        "متطلب تخصص",
+        "إجباري",
+        "رياضيات"
+      ],
+      "status": "ready",
+      "path": "_shared/1100/",
+      "cover_image": "cover.png",
+      "size_kb": 24680.0,
+      "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
+      "last_updated": "2026-12-03",
+      "shared_from": "_shared/1100/"
+    },
+    {
+      "id": "كلية_التكنولوجيا_والعلوم_التطبيقية/الذكاء_الاصطناعي_وتطبيقاته/1100",
+      "title": "التفاضل والتكامل 1",
+      "course_number": "1100",
+      "section_path": [
+        "كلية_التكنولوجيا_والعلوم_التطبيقية",
+        "الذكاء_الاصطناعي_وتطبيقاته"
+      ],
+      "tags": [
+        "متطلب تخصص",
+        "إجباري",
+        "رياضيات"
+      ],
+      "status": "ready",
+      "path": "_shared/1100/",
+      "cover_image": "cover.png",
+      "size_kb": 24680.0,
+      "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
+      "last_updated": "2026-12-03",
+      "shared_from": "_shared/1100/"
+    },
+    {
+      "id": "كلية_التكنولوجيا_والعلوم_التطبيقية/الرياضيات/1100",
+      "title": "التفاضل والتكامل 1",
+      "course_number": "1100",
+      "section_path": [
+        "كلية_التكنولوجيا_والعلوم_التطبيقية",
+        "الرياضيات"
+      ],
+      "tags": [
+        "متطلب تخصص",
+        "إجباري",
+        "رياضيات"
+      ],
+      "status": "ready",
+      "path": "_shared/1100/",
+      "cover_image": "cover.png",
+      "size_kb": 24680.0,
+      "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
+      "last_updated": "2026-12-03",
+      "shared_from": "_shared/1100/"
+    },
+    {
+      "id": "كلية_التكنولوجيا_والعلوم_التطبيقية/العلوم/1100",
+      "title": "التفاضل والتكامل 1",
+      "course_number": "1100",
+      "section_path": [
+        "كلية_التكنولوجيا_والعلوم_التطبيقية",
+        "العلوم"
+      ],
+      "tags": [
+        "متطلب تخصص",
+        "إجباري",
+        "رياضيات"
+      ],
+      "status": "ready",
+      "path": "_shared/1100/",
+      "cover_image": "cover.png",
+      "size_kb": 24680.0,
+      "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
+      "last_updated": "2026-12-03",
+      "shared_from": "_shared/1100/"
+    },
+    {
+      "id": "كلية_التكنولوجيا_والعلوم_التطبيقية/تكنولوجيا_المعلومات_والاتصالات/1100",
+      "title": "التفاضل والتكامل 1",
+      "course_number": "1100",
+      "section_path": [
+        "كلية_التكنولوجيا_والعلوم_التطبيقية",
+        "تكنولوجيا_المعلومات_والاتصالات"
+      ],
+      "tags": [
+        "متطلب تخصص",
+        "إجباري",
+        "رياضيات"
+      ],
+      "status": "ready",
+      "path": "_shared/1100/",
+      "cover_image": "cover.png",
+      "size_kb": 24680.0,
+      "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
+      "last_updated": "2026-12-03",
+      "shared_from": "_shared/1100/"
+    },
+    {
+      "id": "كلية_التكنولوجيا_والعلوم_التطبيقية/علم_الحاسوب/1100",
+      "title": "التفاضل والتكامل 1",
+      "course_number": "1100",
+      "section_path": [
+        "كلية_التكنولوجيا_والعلوم_التطبيقية",
+        "علم_الحاسوب"
+      ],
+      "tags": [
+        "متطلب تخصص",
+        "إجباري",
+        "رياضيات"
+      ],
+      "status": "ready",
+      "path": "_shared/1100/",
+      "cover_image": "cover.png",
+      "size_kb": 24680.0,
+      "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
+      "last_updated": "2026-12-03",
+      "shared_from": "_shared/1100/"
     }
   ]
 }
