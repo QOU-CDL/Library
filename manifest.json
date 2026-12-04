@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03T08:00:27Z",
+  "version": "2026-12-04T12:09:25Z",
   "book_count": 13,
   "books": [
     {
@@ -21,7 +21,7 @@
       "cover_image": "cover.png",
       "size_kb": 76.8,
       "checksum": "sha256:c1aa5f94fa2ebd762161d2a2900405a80197112d466f935f1f6cd4132e7b9859",
-      "last_updated": "2026-12-02"
+      "last_updated": "2026-12-04"
     },
     {
       "id": "public/0102",
@@ -42,7 +42,7 @@
       "cover_image": "cover.png",
       "size_kb": 55.2,
       "checksum": "sha256:4e78134d5f0cee69b1130c02872d4f9bed999de797b0dbfd3beae69097511b9a",
-      "last_updated": "2026-12-02"
+      "last_updated": "2026-12-04"
     },
     {
       "id": "public/0104",
@@ -63,7 +63,7 @@
       "cover_image": "cover.png",
       "size_kb": 119.2,
       "checksum": "sha256:1aef6c71e0df46d025573b02a9ec2c41bab0ce8b4f0530da363d03ba4acc7eb2",
-      "last_updated": "2026-12-02"
+      "last_updated": "2026-12-04"
     },
     {
       "id": "public/0111",
@@ -84,7 +84,7 @@
       "cover_image": "cover.png",
       "size_kb": 101.1,
       "checksum": "sha256:1b0e47ad38f65c1c168ac417183b26b75b4114668da5cd6b5b938f419c28fb21",
-      "last_updated": "2026-12-02"
+      "last_updated": "2026-12-04"
     },
     {
       "id": "public/0205",
@@ -105,7 +105,7 @@
       "cover_image": "cover.png",
       "size_kb": 92.6,
       "checksum": "sha256:5bc30f1f169c8675aad6d06e8ee380f670b402f1163e1064fe40d7e54135952c",
-      "last_updated": "2026-12-02"
+      "last_updated": "2026-12-04"
     },
     {
       "id": "public/0206",
@@ -126,7 +126,7 @@
       "cover_image": "cover.png",
       "size_kb": 185.6,
       "checksum": "sha256:1c56d9159792343e81aa22e2f045b3c27b89bc79db347cedc0bcbd64c4103e4a",
-      "last_updated": "2026-12-02"
+      "last_updated": "2026-12-04"
     },
     {
       "id": "كلية_التكنولوجيا_والعلوم_التطبيقية/أنظمة_المعلومات_وتطبيقات_الحاسوب/1100",
@@ -146,7 +146,7 @@
       "cover_image": "cover.png",
       "size_kb": 24680.0,
       "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
-      "last_updated": "2026-12-03",
+      "last_updated": "2026-12-04",
       "shared_from": "_shared/1100/"
     },
     {
@@ -167,7 +167,7 @@
       "cover_image": "cover.png",
       "size_kb": 24680.0,
       "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
-      "last_updated": "2026-12-03",
+      "last_updated": "2026-12-04",
       "shared_from": "_shared/1100/"
     },
     {
@@ -188,7 +188,7 @@
       "cover_image": "cover.png",
       "size_kb": 24680.0,
       "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
-      "last_updated": "2026-12-03",
+      "last_updated": "2026-12-04",
       "shared_from": "_shared/1100/"
     },
     {
@@ -209,7 +209,7 @@
       "cover_image": "cover.png",
       "size_kb": 24680.0,
       "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
-      "last_updated": "2026-12-03",
+      "last_updated": "2026-12-04",
       "shared_from": "_shared/1100/"
     },
     {
@@ -230,7 +230,7 @@
       "cover_image": "cover.png",
       "size_kb": 24680.0,
       "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
-      "last_updated": "2026-12-03",
+      "last_updated": "2026-12-04",
       "shared_from": "_shared/1100/"
     },
     {
@@ -251,7 +251,7 @@
       "cover_image": "cover.png",
       "size_kb": 24680.0,
       "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
-      "last_updated": "2026-12-03",
+      "last_updated": "2026-12-04",
       "shared_from": "_shared/1100/"
     },
     {
@@ -272,7 +272,7 @@
       "cover_image": "cover.png",
       "size_kb": 24680.0,
       "checksum": "sha256:ceefd15ab842956522db2a7e1f04023fb01657aed7bc390f8fc94d305c43a16a",
-      "last_updated": "2026-12-03",
+      "last_updated": "2026-12-04",
       "shared_from": "_shared/1100/"
     }
   ]
