@@ -1,0 +1,36 @@
+name: Build manifest
+
+# Runs on every push to main. Regenerates manifest.json and commits it back
+# automatically — this is the step that makes a newly added book actually
+# show up in the app, with no manual command needed by whoever added it.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Build manifest
+        run: python3 build_manifest.py
+
+      - name: Commit updated manifest.json, if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git diff --cached --quiet || git commit -m "chore: rebuild manifest.json [skip ci]"
+          git push

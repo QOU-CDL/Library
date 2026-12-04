@@ -1,0 +1,25 @@
+name: Validate books
+
+# Runs on every pull request so a broken book.yaml (bad schema, missing
+# cover, folder/course_number mismatch, dangling `ref`, etc.) is caught
+# and blocks the merge — before it ever reaches main.
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Build manifest (validation only)
+        run: python3 build_manifest.py
