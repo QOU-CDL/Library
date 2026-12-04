@@ -108,16 +108,6 @@
   dialog::backdrop { background: rgba(0,0,0,.4); }
   .sheet { padding: 22px 22px calc(22px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; max-height: 85vh; }
   .sheet h2 { font-family: "Amiri", serif; margin: 10px 0 4px; font-size: 20px; }
-  .id-badge { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 3px 12px; }
-  .path-note, .install-steps { margin-top: 14px; font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 12px; line-height: 1.6; }
-  .install-steps ol { margin: 6px 0 0; padding-inline-start: 18px; }
-  .sheet-btn-row { display: flex; gap: 8px; margin-top: 16px; }
-  .sheet-btn-row button, .sheet-btn-row a {
-    flex: 1; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--ink); font-family: inherit; font-size: 14px;
-    text-align: center; text-decoration: none; display: block;
-  }
-  .sheet-btn-row .primary { background: var(--accent); color: var(--chip-text); border-color: var(--accent); }
   .college-note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
   .college-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
   .college-option {
@@ -178,8 +168,8 @@
     </div>
     <div class="header-actions">
       <div class="view-toggle" role="group" aria-label="طريقة العرض">
-        <button id="btn-grid" aria-pressed="true">▦ شبكة</button>
-        <button id="btn-list" aria-pressed="false">☰ قائمة</button>
+        <button id="btn-grid" aria-pressed="true" aria-label="عرض شبكة" title="عرض شبكة">▦</button>
+        <button id="btn-list" aria-pressed="false" aria-label="عرض قائمة" title="عرض قائمة">☰</button>
       </div>
     </div>
   </div>
@@ -189,21 +179,6 @@
   <p class="count" id="count"></p>
   <div id="shelf" class="grid"></div>
 </main>
-
-<dialog id="detail">
-  <div class="sheet">
-    <span class="id-badge" id="d-id"></span>
-    <h2 id="d-title"></h2>
-    <p class="path-note" id="d-path"></p>
-    <div class="sheet-btn-row">
-      <button id="d-offline">تحميل للعمل بدون إنترنت</button>
-      <a id="d-open" class="primary" href="#">فتح الكتاب</a>
-    </div>
-    <div class="sheet-btn-row">
-      <button id="d-close">إغلاق</button>
-    </div>
-  </div>
-</dialog>
 
 <dialog id="college-sheet">
   <div class="sheet" id="college-sheet-body"></div>
@@ -218,7 +193,6 @@
   const countEl = document.getElementById("count");
   const btnGrid = document.getElementById("btn-grid");
   const btnList = document.getElementById("btn-list");
-  const detail = document.getElementById("detail");
   const collegeSheet = document.getElementById("college-sheet");
   const collegeSheetBody = document.getElementById("college-sheet-body");
   const subtitleLine = document.getElementById("subtitle-line");
@@ -353,21 +327,8 @@
     if (!card) return;
     const book = books.find(b => b.id === card.dataset.id);
     if (!book) return;
-    document.getElementById("d-id").textContent = `مادة ${book.id.split("/").pop()}`;
-    document.getElementById("d-title").textContent = book.title;
-    document.getElementById("d-path").textContent = `المسار: ${book.path}`;
-    document.getElementById("d-open").href = book.path + "index.html";
-    const offBtn = document.getElementById("d-offline");
-    const refreshOffBtn = () => {
-      offBtn.textContent = offlineSet.has(book.id) ? "✓ محفوظ للعمل بدون إنترنت" : "تحميل للعمل بدون إنترنت";
-    };
-    refreshOffBtn();
-    offBtn.onclick = () => { toggleOffline(book.id); refreshOffBtn(); setView(currentView); };
-    detail.showModal();
+    window.location.href = book.path + "index.html"; // open the book directly
   });
-
-  document.getElementById("d-close").addEventListener("click", () => detail.close());
-  detail.addEventListener("click", (e) => { if (e.target === detail) detail.close(); });
 
   btnGrid.addEventListener("click", () => { currentView = "grid"; setView(currentView); });
   btnList.addEventListener("click", () => { currentView = "list"; setView(currentView); });

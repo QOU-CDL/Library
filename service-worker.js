@@ -1,13 +1,17 @@
 // service-worker.js
 // Place this at the repo root, next to index.html and manifest.json.
 //
-// Two jobs:
-//  1. Cache the app shell (index.html, icons, manifest files) so the homepage
-//     itself loads offline, and makes the site installable (required for
-//     beforeinstallprompt to ever fire).
-//  2. Let the homepage explicitly cache one book's content when the student
-//     taps "تحميل للعمل بدون إنترنت" (the offline button), and serve any
-//     already-cached book content when the network is unavailable.
+// Three jobs:
+//  1. Cache the app shell (index.html, data files, icons) so the homepage
+//     itself — fully working, not just a blank shell — loads offline, and
+//     makes the site installable (required for beforeinstallprompt to fire).
+//  2. Proactively cache every "public" book's cover + content at install
+//     time, since public books are meant to be available to every student
+//     unconditionally, any time — including the very first offline launch,
+//     before the student has tapped anything.
+//  3. Let the homepage explicitly cache any other single book's content when
+//     the student taps "تحميل للعمل بدون إنترنت", and serve any already-
+//     cached book content when the network is unavailable.
 
 const SHELL_CACHE = "library-shell-v1";
 const SHELL_FILES = [
@@ -15,13 +19,35 @@ const SHELL_FILES = [
   "./index.html",
   "./manifest.webmanifest",
   "./manifest.json",
+  "./sections.json",
+  "./university-logo.png",
   "./icon-192.png",
   "./icon-512.png",
+  "./icon-192-maskable.png",
+  "./icon-512-maskable.png",
 ];
+
+async function precachePublicBooks(cache) {
+  try {
+    const res = await fetch("./manifest.json");
+    if (!res.ok) return;
+    const manifest = await res.json();
+    const publicBooks = manifest.books.filter((b) => b.section_path[0] === "public");
+    const urls = publicBooks.flatMap((b) => [b.path + b.cover_image, b.path + "index.html"]);
+    await Promise.all(
+      urls.map((url) => fetch(url).then((r) => { if (r.ok) cache.put(url, r); }).catch(() => {}))
+    );
+  } catch (e) {
+    // offline during install, or manifest missing — app shell still works, just not the covers yet
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_FILES))
+    caches.open(SHELL_CACHE).then(async (cache) => {
+      await cache.addAll(SHELL_FILES);
+      await precachePublicBooks(cache);
+    })
   );
   self.skipWaiting();
 });
