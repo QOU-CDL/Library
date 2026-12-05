@@ -14,16 +14,26 @@ e.g. books/technology-applied-science/technology-applied-science-sp1/0301/
 The special top-level folder "public" means "visible to every student" and is
 not part of the student's selected college/specialty chain.
 
-A top-level folder starting with "_" (e.g. "_shared") is internal storage,
-not a student-facing section. It is never recursed as part of the normal
-hierarchy. Instead, a course shared across multiple colleges/specialties can
-live once in _shared/<course_number>/ (full content: book.yaml, cover,
-index.html), and a tiny "dummy" book.yaml containing only `ref: "<course_number>"`
-can be dropped in any number of real locations (a college root, a specialty
-folder, etc.). Each dummy produces its own manifest entry with its own
-section_path (so visibility/filtering is correct per location), but its
-`path` points at the one real _shared/ copy, so content is never duplicated
-or downloaded twice.
+A folder starting with "_" (e.g. "_shared"), AT ANY DEPTH, is internal
+storage, not a student-facing section. It is never recursed as part of the
+normal hierarchy. Instead, a course shared across multiple
+colleges/specialties can live once in a "_"-prefixed folder's
+<course_number>/ (full content: book.yaml, cover, index.html), and a tiny
+"dummy" book.yaml containing only `ref: "<course_number>"` can be dropped in
+any number of real locations (a college root, a specialty folder, etc.).
+Each dummy produces its own manifest entry with its own section_path (so
+visibility/filtering is correct per location), but its `path` points at the
+one real canonical copy, so content is never duplicated or downloaded twice.
+
+Because "_"-prefixed folders are discovered at any depth, you can use
+whichever scope fits a given course:
+  - books/_shared/0150/              -> a top-level pool, for courses shared
+                                         across DIFFERENT colleges
+  - books/<college>/_shared/0150/    -> scoped to just that college, for a
+                                         course shared only among ITS OWN
+                                         specialties (the common case)
+A course_number must be unique across every "_"-prefixed folder combined,
+wherever they live — a duplicate is a build error, same as everywhere else.
 
 There is no separate `college`/`section` field to keep in sync inside
 book.yaml — a book's place in the hierarchy is 100% determined by where it
@@ -87,23 +97,38 @@ def git_last_updated(path):
     return datetime.date.fromtimestamp(mtime).isoformat()
 
 
-def load_shared_lookup(errors):
-    """Scan every top-level '_'-prefixed folder (e.g. _shared/) for full,
-    real book content. Returns {course_number: canonical_book_dict}."""
-    lookup = {}
-    for entry in sorted(os.listdir(REPO_ROOT)):
-        full = os.path.join(REPO_ROOT, entry)
-        if not os.path.isdir(full) or not entry.startswith("_"):
+def find_shared_folders(dir_path):
+    """Recursively find every '_'-prefixed folder, anywhere in the tree
+    (books/_shared/, books/<college>/_shared/, etc.). Once inside one, its
+    own subfolders are course_number leaves, not more nesting to search."""
+    found = []
+    for entry in sorted(os.listdir(dir_path)):
+        full = os.path.join(dir_path, entry)
+        if not os.path.isdir(full) or entry.startswith("."):
             continue
+        if entry.startswith("_"):
+            found.append(full)
+        else:
+            found.extend(find_shared_folders(full))
+    return found
 
-        for course_number in sorted(os.listdir(full)):
-            course_dir = os.path.join(full, course_number)
+
+def load_shared_lookup(errors):
+    """Scan every '_'-prefixed folder, at any depth, for full, real book
+    content. Returns {course_number: canonical_book_dict}, merged across
+    however many such folders exist (top-level, per-college, etc.)."""
+    lookup = {}
+    for shared_dir in find_shared_folders(REPO_ROOT):
+        rel_shared = os.path.relpath(shared_dir, REPO_ROOT).replace(os.sep, "/")
+
+        for course_number in sorted(os.listdir(shared_dir)):
+            course_dir = os.path.join(shared_dir, course_number)
             if not os.path.isdir(course_dir):
                 continue
 
             yaml_path = os.path.join(course_dir, "book.yaml")
             index_path = os.path.join(course_dir, "index.html")
-            label = f"{entry}/{course_number}"
+            label = f"{rel_shared}/{course_number}"
 
             if not os.path.isfile(yaml_path):
                 errors.append(f"[{label}] missing book.yaml")
@@ -140,12 +165,19 @@ def load_shared_lookup(errors):
                 )
                 continue
 
+            if course_number in lookup:
+                errors.append(
+                    f"[{label}] duplicate shared course_number '{course_number}' — "
+                    f"already defined at {lookup[course_number]['canonical_path']}"
+                )
+                continue
+
             lookup[course_number] = {
                 "title": data["title"],
                 "tags": data.get("tags", []),
                 "status": data["status"],
                 "cover_image": data["cover_image"],
-                "canonical_path": f"{entry}/{course_number}/",
+                "canonical_path": f"{rel_shared}/{course_number}/",
                 "size_kb": folder_size_kb(course_dir),
                 "checksum": folder_checksum(course_dir),
                 "last_updated": git_last_updated(course_dir),
